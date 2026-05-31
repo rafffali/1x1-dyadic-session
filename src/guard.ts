@@ -23,15 +23,16 @@ export class DyadicGuard {
 
   constructor(ownerId: string, events: DyadicGuardEvents = {}) {
     this._guardEvents = events;
-    this._session = new DyadicSession(ownerId, {
-      onStateChange: events.onStateChange,
-      onPartnerJoined: events.onPartnerJoined,
-      onPartnerLeft: events.onPartnerLeft,
+    const sessionEvents: DyadicSessionEvents = {
       onIntruderRejected: (id) => {
         events.onIntruderRejected?.(id);
         events.onRequestRejected?.(id, "full");
       },
-    });
+    };
+    if (events.onStateChange !== undefined) sessionEvents.onStateChange = events.onStateChange;
+    if (events.onPartnerJoined !== undefined) sessionEvents.onPartnerJoined = events.onPartnerJoined;
+    if (events.onPartnerLeft !== undefined) sessionEvents.onPartnerLeft = events.onPartnerLeft;
+    this._session = new DyadicSession(ownerId, sessionEvents);
   }
 
   get session(): DyadicSession {
